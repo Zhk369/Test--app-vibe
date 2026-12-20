@@ -1,0 +1,26 @@
+{
+  "title": "General knowledge",
+  "description": "Short English-language questions for trying out the app.",
+  "questions": [
+    { "id": "en-01", "question": "How many planets are in the Solar System?", "options": ["Seven", "Eight", "Nine", "Ten"], "correctIndex": 1, "explanation": "There are eight planets in the Solar System.", "lang": "en", "topic": "Astronomy" },
+    { "id": "en-02", "question": "What is the capital of Japan?", "options": ["Kyoto", "Osaka", "Tokyo", "Nagoya"], "correctIndex": 2, "explanation": "Tokyo is the capital of Japan.", "lang": "en", "topic": "Geography" },
+    { "id": "en-03", "question": "Which gas do plants absorb during photosynthesis?", "options": ["Oxygen", "Nitrogen", "Carbon dioxide", "Hydrogen"], "correctIndex": 2, "explanation": "Plants absorb carbon dioxide during photosynthesis.", "lang": "en", "topic": "Biology" },
+    { "id": "en-04", "question": "What is 9 multiplied by 7?", "options": ["56", "63", "72", "69"], "correctIndex": 1, "explanation": "Nine times seven equals 63.", "lang": "en", "topic": "Mathematics" },
+    { "id": "en-05", "question": "Which is the largest ocean on Earth?", "options": ["Atlantic", "Indian", "Arctic", "Pacific"], "correctIndex": 3, "explanation": "The Pacific is the largest ocean by area.", "lang": "en", "topic": "Geography" },
+    { "id": "en-06", "question": "At what temperature does water freeze at standard pressure?", "options": ["0 °C", "10 °C", "−10 °C", "100 °C"], "correctIndex": 0, "explanation": "At standard atmospheric pressure, water freezes at 0 °C.", "lang": "en", "topic": "Physics" },
+    { "id": "en-07", "question": "What is the change from liquid to gas called?", "options": ["Condensation", "Evaporation", "Freezing", "Melting"], "correctIndex": 1, "explanation": "Evaporation is the change from a liquid to a gas.", "lang": "en", "topic": "Physics" },
+    { "id": "en-08", "question": "Which organ pumps blood around the body?", "options": ["Lungs", "Liver", "Heart", "Kidneys"], "correctIndex": 2, "explanation": "The heart pumps blood through the circulatory system.", "lang": "en", "topic": "Biology" },
+    { "id": "en-09", "question": "How many sides does a hexagon have?", "options": ["Five", "Six", "Seven", "Eight"], "correctIndex": 1, "explanation": "A hexagon has six sides.", "lang": "en", "topic": "Mathematics" },
+    { "id": "en-10", "question": "What is the closest star to Earth?", "options": ["Sirius", "Polaris", "The Sun", "Vega"], "correctIndex": 2, "explanation": "The Sun is the star closest to Earth.", "lang": "en", "topic": "Astronomy" },
+    { "id": "en-11", "question": "Which is the largest continent?", "options": ["Africa", "Asia", "North America", "Antarctica"], "correctIndex": 1, "explanation": "Asia is the largest continent by area.", "lang": "en", "topic": "Geography" },
+    { "id": "en-12", "question": "What is the chemical symbol for oxygen?", "options": ["K", "O", "C", "N"], "correctIndex": 1, "explanation": "The chemical symbol for oxygen is O.", "lang": "en", "topic": "Chemistry" },
+    { "id": "en-13", "question": "How many minutes are in an hour?", "options": ["50", "60", "100", "24"], "correctIndex": 1, "explanation": "There are 60 minutes in an hour.", "lang": "en", "topic": "General knowledge" },
+    { "id": "en-14", "question": "What is Earth's natural satellite called?", "options": ["Europa", "The Moon", "Phobos", "Titan"], "correctIndex": 1, "explanation": "The Moon is Earth's natural satellite.", "lang": "en", "topic": "Astronomy" },
+    { "id": "en-15", "question": "Which of these is a prime number?", "options": ["9", "15", "17", "21"], "correctIndex": 2, "explanation": "17 is divisible only by 1 and itself.", "lang": "en", "topic": "Mathematics" },
+    { "id": "en-16", "question": "Which programming language runs natively in web browsers?", "options": ["JavaScript", "SQL", "Bash", "C"], "correctIndex": 0, "explanation": "JavaScript is natively supported by web browsers.", "lang": "en", "topic": "Technology" },
+    { "id": "en-17", "question": "What is the world's highest mountain above sea level?", "options": ["Kilimanjaro", "Mount Everest", "Elbrus", "Mont Blanc"], "correctIndex": 1, "explanation": "Mount Everest is the highest mountain above sea level.", "lang": "en", "topic": "Geography" },
+    { "id": "en-18", "question": "Which vitamin can the skin produce in sunlight?", "options": ["Vitamin A", "Vitamin B12", "Vitamin C", "Vitamin D"], "correctIndex": 3, "explanation": "Sunlight helps the skin produce vitamin D.", "lang": "en", "topic": "Biology" },
+    { "id": "en-19", "question": "What is the sum of the interior angles of a triangle?", "options": ["90°", "180°", "270°", "360°"], "correctIndex": 1, "explanation": "The interior angles of a triangle sum to 180°.", "lang": "en", "topic": "Mathematics" },
+    { "id": "en-20", "question": "Which device is commonly used to type text into a computer?", "options": ["Monitor", "Keyboard", "Speakers", "Printer"], "correctIndex": 1, "explanation": "A keyboard is commonly used to enter text.", "lang": "en", "topic": "Technology" }
+  ]
+}
