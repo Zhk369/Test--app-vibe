@@ -173,28 +173,45 @@ function App() {
   const finishRun = useCallback(() => {
     setRun((current) => {
       if (!current || current.finished) return current
+      const elapsedSeconds = Math.max(0, Math.floor((Date.now() - current.startedAt) / 1000))
       return {
         ...current,
         finished: true,
-        elapsedSeconds: Math.max(0, Math.floor((Date.now() - current.startedAt) / 1000)),
+        elapsedSeconds: current.config.timeLimit === null
+          ? elapsedSeconds
+          : Math.min(elapsedSeconds, current.config.timeLimit * 60),
       }
     })
   }, [])
+
+  const requestFinish = useCallback(() => {
+    if (window.confirm('Завершить тест и перейти к результатам?')) finishRun()
+  }, [finishRun])
 
   useEffect(() => {
     if (!run || run.finished || run.secondsLeft === null) return
     const timer = window.setInterval(() => {
       setRun((current) => {
-        if (!current || current.finished || current.secondsLeft === null) return current
-        if (current.secondsLeft <= 1) {
+        if (
+          !current ||
+          current.finished ||
+          current.secondsLeft === null ||
+          current.config.timeLimit === null
+        ) return current
+        const timeLimitSeconds = current.config.timeLimit * 60
+        const remainingSeconds = Math.max(
+          0,
+          Math.ceil((current.startedAt + timeLimitSeconds * 1000 - Date.now()) / 1000),
+        )
+        if (remainingSeconds === 0) {
           return {
             ...current,
             secondsLeft: 0,
             finished: true,
-            elapsedSeconds: Math.max(0, Math.floor((Date.now() - current.startedAt) / 1000)),
+            elapsedSeconds: timeLimitSeconds,
           }
         }
-        return { ...current, secondsLeft: current.secondsLeft - 1 }
+        return { ...current, secondsLeft: remainingSeconds }
       })
     }, 1000)
     return () => window.clearInterval(timer)
@@ -305,12 +322,13 @@ function App() {
         answerQuestion(Number(event.key) - 1)
       } else if (event.key === 'Enter' || event.key === 'ArrowRight') {
         event.preventDefault()
+        if (run.current === run.questions.length - 1) {
+          requestFinish()
+          return
+        }
         setRun((current) => {
           if (!current || current.finished) return current
           const answered = current.answers[current.current] !== null
-          if (current.current === current.questions.length - 1) {
-            return { ...current, finished: true, elapsedSeconds: Math.floor((Date.now() - current.startedAt) / 1000) }
-          }
           if (current.config.mode === 'exam' || answered) {
             const next = current.current + 1
             if (next >= current.questions.length) return current
@@ -327,7 +345,7 @@ function App() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [run])
+  }, [run, requestFinish])
 
   if (run) {
     return (
@@ -345,21 +363,15 @@ function App() {
             setExplanationMode(config.explanationMode)
             setNoTimer(config.timeLimit === null)
             if (config.timeLimit !== null && config.mode === 'custom') setCustomMinutes(config.timeLimit)
-            setRun(null)
-            window.setTimeout(() => {
-              const sample = shuffle(loaded.files.filter((file) => config.filePaths.includes(file.path)).flatMap((file) => file.questions).filter((question) => question.lang === config.lang)).slice(0, config.count)
-              setRun(createRunFromQuestions(sample, config))
-            }, 0)
+            const sample = shuffle(loaded.files.filter((file) => config.filePaths.includes(file.path)).flatMap((file) => file.questions).filter((question) => question.lang === config.lang)).slice(0, config.count)
+            setRun(createRunFromQuestions(sample, config))
           }} onHome={() => setRun(null)} />
           : <TestRunner
             run={run}
             onAnswer={answerQuestion}
             onMove={moveTo}
             onFlag={toggleFlag}
-            onFinish={() => {
-              if (window.confirm('Завершить тест и перейти к результатам?')) finishRun()
-            }}
-            onFinishImmediately={finishRun}
+            onFinish={requestFinish}
           />}
       </main>
     )
@@ -439,15 +451,15 @@ function App() {
         </div>}
 
         {selectedMode === 'custom' && <div className="custom-settings">
-          <label className="field-label">Количество вопросов <span className="number-setting">
-            <input type="number" min={1} max={Math.max(1, selectedQuestionPool.length)} value={customCount} onChange={(event) => setCustomCount(Math.min(Math.max(1, Number(event.target.value) || 1), Math.max(1, selectedQuestionPool.length)))} />
+          <div className="field-label"><span>Количество вопросов</span><span className="number-setting">
+            <input aria-label="Количество вопросов числом" type="number" min={1} max={Math.max(1, selectedQuestionPool.length)} value={customCount} onChange={(event) => setCustomCount(Math.min(Math.max(1, Number(event.target.value) || 1), Math.max(1, selectedQuestionPool.length)))} />
             <span>из {selectedQuestionPool.length}</span>
-          </span><input className="range-input" type="range" min={1} max={Math.max(1, selectedQuestionPool.length)} value={Math.min(customCount, Math.max(1, selectedQuestionPool.length))} onChange={(event) => setCustomCount(Number(event.target.value))} /></label>
-          <label className="field-label">Время на тест
-            <div className="inline-input"><input type="number" min={1} max={240} value={customMinutes} disabled={noTimer} onChange={(event) => setCustomMinutes(Math.max(1, Number(event.target.value) || 1))} /><span>минут</span>
-              <label className="switch-label"><input type="checkbox" checked={noTimer} onChange={(event) => setNoTimer(event.target.checked)} /><span className="switch" /> Без таймера</label>
+          </span><input aria-label="Количество вопросов ползунком" className="range-input" type="range" min={1} max={Math.max(1, selectedQuestionPool.length)} value={Math.min(customCount, Math.max(1, selectedQuestionPool.length))} onChange={(event) => setCustomCount(Number(event.target.value))} /></div>
+          <div className="field-label"><span>Время на тест</span>
+            <div className="inline-input"><input aria-label="Минуты на тест" type="number" min={1} max={240} value={customMinutes} disabled={noTimer} onChange={(event) => setCustomMinutes(Math.min(240, Math.max(1, Number(event.target.value) || 1)))} /><span>минут</span>
+              <SwitchRow label="Без таймера" checked={noTimer} onChange={setNoTimer} />
             </div>
-          </label>
+          </div>
           <label className="field-label">Пояснения
             <select className="plain-select" value={explanationMode} onChange={(event) => setExplanationMode(event.target.value as ExplanationMode)}>
               <option value="immediate">Сразу после ответа</option><option value="end">Только в конце теста</option><option value="never">Не показывать</option>
@@ -517,13 +529,12 @@ function SwitchRow({ label, checked, onChange }: { label: string; checked: boole
   return <label className="switch-label"><input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} /><span className="switch" />{label}</label>
 }
 
-function TestRunner({ run, onAnswer, onMove, onFlag, onFinish, onFinishImmediately }: {
+function TestRunner({ run, onAnswer, onMove, onFlag, onFinish }: {
   run: RunState
   onAnswer: (index: number) => void
   onMove: (index: number) => void
   onFlag: () => void
   onFinish: () => void
-  onFinishImmediately: () => void
 }) {
   const question = run.questions[run.current]
   const answer = run.answers[run.current]
@@ -568,7 +579,7 @@ function TestRunner({ run, onAnswer, onMove, onFlag, onFinish, onFinishImmediate
           <button className="secondary-button" type="button" onClick={() => onMove(run.current - 1)} disabled={run.current === 0 || !run.config.allowBack}><ArrowLeft size={16} /> Назад</button>
           <span className="keyboard-hint"><kbd>1</kbd>–<kbd>4</kbd> ответ <span>·</span> <kbd>Enter</kbd> далее</span>
           <button className="primary-button" type="button" onClick={() => {
-            if (isLast) onFinishImmediately()
+            if (isLast) onFinish()
             else onMove(run.current + 1)
           }} disabled={answer === null && run.config.mode !== 'exam'}>
             {isLast ? 'Завершить' : 'Далее'} <ArrowRight size={16} />
